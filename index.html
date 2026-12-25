@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b20">
+<link rel="manifest" href="manifest.json">
+<title>Alice's Diary</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 10%,#39315f,transparent 35%),radial-gradient(circle at 10% 70%,#24264d,transparent 40%),#090b20;color:#f5efff;font-family:Georgia,serif}
+header{text-align:center;padding:25px}
+header h1{font-weight:normal;color:#e9d8ff;text-shadow:0 0 18px #a88aff}
+.moon{font-size:55px;color:#e8d7a9}
+.subtitle{color:#aaa6cf;letter-spacing:2px;font-size:12px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding:8px}
+button{cursor:pointer}
+nav button,.action{background:linear-gradient(120deg,#8273c4,#51447f);border:1px solid #62568d;color:white;padding:11px 14px;border-radius:13px}
+main{max-width:650px;margin:auto;padding:12px 16px 40px}
+.card{background:linear-gradient(145deg,#1d2043,#11142e);border:1px solid #44436e;border-radius:20px;padding:19px;margin-bottom:15px;box-shadow:0 10px 30px #0004}
+h2{color:#e6d5ff;font-weight:normal}
+input,textarea{width:100%;padding:13px;margin:7px 0 13px;border-radius:12px;border:1px solid #62568d;background:#10132c;color:white;font-size:15px}
+textarea{min-height:90px}
+.page{display:none}.page.active{display:block}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #383654}
+.task input{width:19px;margin:0}
+.completed{text-decoration:line-through;opacity:.5}
+.delete{margin-left:auto;background:#542f50;border:0;color:white;padding:8px 11px;border-radius:8px}
+.note{white-space:pre-wrap;line-height:1.5}
+footer{text-align:center;color:#77749c;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="moon">☾</div>
+<h1>Alice's Diary</h1>
+<div class="subtitle">YOUR LITTLE UNIVERSE ✦</div>
+</header>
+<nav>
+<button onclick="openPage('home')">☾ Главная</button>
+<button onclick="openPage('planner')">✧ Планы</button>
+<button onclick="openPage('notes')">📖 Заметки</button>
+<button onclick="openPage('settings')">⚙ Настройки</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<div class="card">
+<h2>Добро пожаловать, Alice ✨</h2>
+<p id="date"></p>
+<p>Пусть каждый день приближает тебя к мечтам.</p>
+</div>
+<div class="card">
+<h2>Твоя статистика</h2>
+<p>Активных задач: <b id="activeCount">0</b></p>
+<p>Выполнено: <b id="doneCount">0</b></p>
+</div>
+<div class="card">
+<h2>Послание звёзд</h2>
+<p id="quote">Даже самая маленькая звезда освещает темноту.</p>
+<button class="action" onclick="changeQuote()">Новое послание ✧</button>
+</div>
+</section>
+<section id="planner" class="page">
+<div class="card">
+<h2>✧ Новая задача</h2>
+<input id="taskTitle" placeholder="Название задачи">
+<input id="taskDate" type="date">
+<textarea id="taskDescription" placeholder="Описание или напоминание..."></textarea>
+<button class="action" onclick="addTask()">Добавить задачу ✦</button>
+</div>
+<div class="card"><h2>Твои планы</h2><div id="taskList"></div></div>
+</section>
+<section id="notes" class="page">
+<div class="card">
+<h2>Лунный дневник 🌙</h2>
+<textarea id="noteInput" placeholder="Запиши свою мысль..."></textarea>
+<button class="action" onclick="addNote()">Сохранить заметку</button>
+</div>
+<div id="notesList"></div>
+</section>
+<section id="settings" class="page">
+<div class="card">
+<h2>Настройки дневника</h2>
+<p>Данные хранятся на устройстве.</p>
+<button class="action" onclick="exportData()">Сохранить резервную копию</button>
+<p>Восстановить копию:</p>
+<input type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="action" onclick="clearData()">Очистить дневник</button>
+</div>
+</section>
+</main>
+<footer>Made with moonlight ☾<br>Alice's Diary © 2026</footer>
+<script>
+const KEY="alice_diary_data";
+let data={tasks:[],notes:[]};
+function loadData(){
+try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed.tasks)&&Array.isArray(parsed.notes))data=parsed;}}catch(e){}
+}
+function saveData(){localStorage.setItem(KEY,JSON.stringify(data));render();}
+function openPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");render();
+}
+function addTask(){
+const title=document.getElementById("taskTitle").value.trim();
+if(!title){alert("Введи название задачи!");return;}
+data.tasks.unshift({id:Date.now(),title,date:document.getElementById("taskDate").value,description:document.getElementById("taskDescription").value.trim(),done:false});
+taskTitle.value="";taskDate.value="";taskDescription.value="";saveData();
+}
+function toggleTask(id){const t=data.tasks.find(t=>t.id===id);if(t)t.done=!t.done;saveData();}
+function deleteTask(id){data.tasks=data.tasks.filter(t=>t.id!==id);saveData();}
+function addNote(){
+const text=noteInput.value.trim();if(!text)return;
+data.notes.unshift({id:Date.now(),text,date:new Date().toLocaleDateString("ru-RU")});
+noteInput.value="";saveData();
+}
+function deleteNote(id){data.notes=data.notes.filter(n=>n.id!==id);saveData();}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+activeCount.textContent=data.tasks.filter(t=>!t.done).length;
+doneCount.textContent=data.tasks.filter(t=>t.done).length;
+taskList.innerHTML=data.tasks.length?data.tasks.map(t=>`
+<div class="task">
+<input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})">
+<div class="${t.done?"completed":""}"><b>${escapeHTML(t.title)}</b><br><small>${escapeHTML(t.date||"Без даты")}<br>${escapeHTML(t.description)}</small></div>
+<button class="delete" onclick="deleteTask(${t.id})">×</button>
+</div>`).join(""):"<p>Задач пока нет ✧</p>";
+notesList.innerHTML=data.notes.map(n=>`
+<div class="card"><small>${escapeHTML(n.date)}</small><p class="note">${escapeHTML(n.text)}</p><button class="delete" onclick="deleteNote(${n.id})">Удалить</button></div>`).join("");
+}
+const quotes=["Даже самая маленькая звезда освещает темноту.","Твоя история только начинается.","Не забывай мечтать.","Ты создаёшь свою собственную вселенную.","Каждый день — новая возможность."];
+function changeQuote(){quote.textContent=quotes[Math.floor(Math.random()*quotes.length)];}
+function exportData(){
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);const a=document.createElement("a");
+a.href=url;a.download="alices-diary-backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+const file=event.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.tasks)||!Array.isArray(d.notes))throw Error();data=d;saveData();alert("Дневник восстановлен ✨");}catch(e){alert("Ошибка резервной копии.");}};
+reader.readAsText(file);event.target.value="";
+}
+function clearData(){if(confirm("Удалить все задачи и заметки?")){data={tasks:[],notes:[]};saveData();}}
+date.textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+loadData();render();
+</script>
+</body>
+</html>
