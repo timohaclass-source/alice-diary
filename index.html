@@ -144,6 +144,12 @@ reader.readAsText(file);event.target.value="";
 function clearData(){if(confirm("Удалить все задачи и заметки?")){data={tasks:[],notes:[]};saveData();}}
 date.textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
 loadData();render();
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(console.error);
+  });
+  }
 </script>
 </body>
 </html>
